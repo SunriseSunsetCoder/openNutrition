@@ -1,0 +1,47 @@
+# Fork: build this fork's two images on every push to main (and by hand), amd64 only (the
+# Synology DS920+), tagged "fork". The NAS uses them through docker-compose.fork.yml.
+#   ghcr.io/sunrisesunsetcoder/opennutrition:fork        the app
+#   ghcr.io/sunrisesunsetcoder/opennutrition-tools:fork  seeding, imports and migrations
+name: Fork images
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['docs/**', '**/*.md', 'website/**', 'mobile/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+concurrency:
+  group: fork-images
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      matrix:
+        include:
+          - image: opennutrition
+            target: app
+          - image: opennutrition-tools
+            target: tools
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lowercase owner
+        id: repo
+        run: echo "owner=$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: ${{ matrix.target }}
+          platforms: linux/amd64
+          push: true
+          tags: ghcr.io/${{ steps.repo.outputs.owner }}/${{ matrix.image }}:fork
+          cache-from: type=gha,scope=fork-${{ matrix.image }}
+          cache-to: type=gha,mode=max,scope=fork-${{ matrix.image }}

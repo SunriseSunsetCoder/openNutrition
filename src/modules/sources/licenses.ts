@@ -1,6 +1,14 @@
 import type { LicenseInfo } from './types'
 
 export const LICENSES = {
+  // Fork: FatSecret Platform API terms; attribution is required, storing results is not licensed.
+  fatsecret: {
+    id: 'fatsecret-platform',
+    name: 'fatsecret Platform API terms',
+    url: 'https://platform.fatsecret.com/terms',
+    attribution: 'Powered by fatsecret',
+    redistributable: false,
+  },
   off: {
     id: 'ODbL-1.0',
     name: 'Open Database License 1.0',

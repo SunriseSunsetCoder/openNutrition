@@ -33,6 +33,8 @@ export async function GET() {
     sources: [
       { id: 'off', name: 'Open Food Facts', live: c.OFF_ENABLED, license: LICENSES.off },
       { id: 'usda', name: 'USDA FoodData Central', live: c.USDA_ENABLED && !!c.USDA_API_KEY, license: LICENSES.usda },
+      // Fork: live search only (src/modules/sources/fatsecret.ts)
+      { id: 'fatsecret', name: 'fatsecret', live: c.FATSECRET_ENABLED && !!c.FATSECRET_CLIENT_ID && !!c.FATSECRET_CLIENT_SECRET, license: LICENSES.fatsecret },
       { id: 'swiss', name: 'Swiss Food Composition Database', live: false, license: LICENSES.swiss },
       { id: 'tfda', name: 'Taiwan Food Nutrient Database', live: false, license: LICENSES.tfda },
       ...(await csvTables()),

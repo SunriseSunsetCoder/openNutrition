@@ -284,12 +284,27 @@ function SearchResults({ q, category, byProtein, onPick, pickedIds }: { q: strin
   // a preferred country (#59): Open Food Facts can stay in it, or search everywhere as before
   const country = user.settings.offCountry ?? null
   const countryName = country ? new Intl.DisplayNames([user.locale], { type: 'region' }).of(country) ?? country : null
-  async function searchOnline(provider: 'off' | 'usda', inCountry = false) {
+  async function searchOnline(provider: 'off' | 'usda' | 'fatsecret', inCountry = false) {
     setOnlineBusy(true)
     setOnlineError(null)
     try {
       const r = await api<{ items: Food[] }>('/api/v1/foods/external-search', { body: { provider, q, inCountry } })
       setOnline({ provider, items: r.items, country: inCountry ? countryName : null })
+    } catch (e) {
+      setOnlineError(e as ApiError)
+    } finally {
+      setOnlineBusy(false)
+    }
+  }
+
+  // Fork: a live-only result (fatsecret) is kept as your private food first, then picked as usual
+  async function pickOnline(f: Food) {
+    if (!(f as Food & { transient?: boolean }).transient) return onPick(f)
+    setOnlineBusy(true)
+    setOnlineError(null)
+    try {
+      const r = await api<{ food: Food }>('/api/v1/foods/adopt', { body: { provider: online?.provider, food: { sourceId: String(f.id).split(':').slice(2).join(':'), name: f.name, brand: f.brand, basisUnit: f.basisUnit, nutrients: f.nutrients, servings: f.servings, defaultServingId: f.defaultServingId, sourceUrl: f.sourceUrl } } })
+      onPick(r.food)
     } catch (e) {
       setOnlineError(e as ApiError)
     } finally {
@@ -342,6 +357,13 @@ function SearchResults({ q, category, byProtein, onPick, pickedIds }: { q: strin
               <span className="lrow-c"><Icon name="chevronRight" /></span>
             </button>
           )}
+          {live('fatsecret') && (
+            <button className="lrow tap" onClick={() => searchOnline('fatsecret')} disabled={onlineBusy}>
+              <span className="lrow-i" style={{ '--tint': 'var(--green)' } as React.CSSProperties}><Icon name="globe" /></span>
+              <span className="lrow-m"><span className="lrow-t">{t('add.searchFatsecret')}</span></span>
+              <span className="lrow-c"><Icon name="chevronRight" /></span>
+            </button>
+          )}
           {live('usda') && (
             <button className="lrow tap" onClick={() => searchOnline('usda')} disabled={onlineBusy}>
               <span className="lrow-i" style={{ '--tint': 'var(--indigo)' } as React.CSSProperties}><Icon name="globe" /></span>
@@ -360,7 +382,8 @@ function SearchResults({ q, category, byProtein, onPick, pickedIds }: { q: strin
       {online && (
         <>
           <div className="sec-t"><span>{t('add.onlineResults')}</span><span>{t(`source.${online.provider}` as MessageKey)}{online.country ? ` · ${online.country}` : ''}</span></div>
-          {online.items.length === 0 ? <Empty icon="globe" title={t('add.noResults')} /> : <section className="sect-b">{online.items.map((f) => <FoodRow key={f.id} food={f} onClick={() => onPick(f)} checked={pickedIds ? pickedIds.has(f.id) : undefined} />)}</section>}
+          {online.items.length === 0 ? <Empty icon="globe" title={t('add.noResults')} /> : <section className="sect-b">{online.items.map((f) => <FoodRow key={f.id} food={f} onClick={() => void pickOnline(f)} checked={pickedIds ? pickedIds.has(f.id) : undefined} />)}</section>}
+          {online.provider === 'fatsecret' && <p className="small muted mt-2"><a href="https://www.fatsecret.com" target="_blank" rel="noopener noreferrer">{t('add.poweredByFatsecret')}</a></p>}
         </>
       )}
     </>

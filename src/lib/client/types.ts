@@ -52,7 +52,7 @@ export interface User {
 
 export interface Food {
   id: string
-  source: 'usda' | 'off' | 'swiss' | 'tfda' | 'csv' | 'user'
+  source: 'usda' | 'off' | 'swiss' | 'tfda' | 'csv' | 'user' | 'fatsecret'
   sourceId: string
   name: string
   brand: string | null

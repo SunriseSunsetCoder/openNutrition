@@ -41,6 +41,15 @@ const schema = z.object({
   USDA_API_KEY: z.string().optional(),
   USDA_BASE_URL: z.string().default('https://api.nal.usda.gov/fdc/v1'),
 
+  /** Fork: FatSecret Platform API (Basic, free) as a live search source for restaurant and branded
+   * foods. Its results may not be stored in the shared catalogue; a food you log is kept as your own
+   * private copy (src/modules/sources/fatsecret.ts). */
+  FATSECRET_ENABLED: bool(false),
+  FATSECRET_CLIENT_ID: z.string().optional(),
+  FATSECRET_CLIENT_SECRET: z.string().optional(),
+  FATSECRET_BASE_URL: z.string().default('https://platform.fatsecret.com/rest/server.api'),
+  FATSECRET_TOKEN_URL: z.string().default('https://oauth.fatsecret.com/connect/token'),
+
   DSLD_ENABLED: bool(true),
   DSLD_BASE_URL: z.string().default('https://api.ods.od.nih.gov/dsld/v9'),
 

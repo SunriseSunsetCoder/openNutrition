@@ -9,6 +9,7 @@ import { config } from '@/server/config'
 import { offAdapter } from './off'
 import type { FoodSourceAdapter } from './types'
 import { usdaAdapter } from './usda'
+import { fatsecretAdapter } from './fatsecret'
 
 const commercial = new Map<string, () => FoodSourceAdapter>()
 
@@ -34,6 +35,7 @@ export function searchProviders(): FoodSourceAdapter[] {
   const list: FoodSourceAdapter[] = []
   if (c.OFF_ENABLED) list.push(offAdapter())
   if (c.USDA_ENABLED && c.USDA_API_KEY) list.push(usdaAdapter())
+  if (c.FATSECRET_ENABLED && c.FATSECRET_CLIENT_ID && c.FATSECRET_CLIENT_SECRET) list.push(fatsecretAdapter())
   return list
 }
 

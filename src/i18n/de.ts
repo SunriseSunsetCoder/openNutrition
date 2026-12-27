@@ -200,6 +200,8 @@ const de: Record<MessageKey, string> = {
   'add.searchOnline': 'Bei Open Food Facts suchen',
   'add.searchOnlineHint': 'Markenprodukte mit Barcode aus aller Welt',
   'add.searchUsda': 'Bei USDA suchen',
+  'add.searchFatsecret': 'Restaurants & Marken suchen (fatsecret)',
+  'add.poweredByFatsecret': 'Powered by fatsecret',
   'add.onlineResults': 'Online-Treffer',
   'add.contribute': 'Fehlendes Produkt hinzufügen',
   'add.noRecent': 'Was du einträgst, erscheint hier.',
@@ -841,6 +843,8 @@ const de: Record<MessageKey, string> = {
   'nutrient.salt': 'Salz',
 
   'source.usda': 'USDA',
+
+  'source.fatsecret': 'fatsecret',
   'source.off': 'Open Food Facts',
   'source.swiss': 'Schweizer DB',
   'source.tfda': 'Taiwanische DB',

@@ -201,6 +201,8 @@ const zh: Record<MessageKey, string> = {
   'add.searchOnline': '在 Open Food Facts 中搜索',
   'add.searchOnlineHint': '全球带条形码的品牌产品',
   'add.searchUsda': '搜索 USDA',
+  'add.searchFatsecret': '搜索餐厅和品牌 (fatsecret)',
+  'add.poweredByFatsecret': 'Powered by fatsecret',
   'add.onlineResults': '在线结果',
   'add.contribute': '添加缺失的产品',
   'add.noRecent': '你记录的食物会显示在这里。',
@@ -845,6 +847,8 @@ const zh: Record<MessageKey, string> = {
   'nutrient.salt': '盐',
 
   'source.usda': 'USDA',
+
+  'source.fatsecret': 'fatsecret',
   'source.off': 'Open Food Facts',
   'source.swiss': '瑞士数据库',
   'source.tfda': '台湾数据库',

@@ -311,7 +311,7 @@ function FoodForm({ onClose, food, date, meal, entry, sourceKind = 'search', fav
         )}
       </div>
 
-      {food.status === 'pending' && <div className="banner info"><Icon name="info" /><span>{t('food.pending')}</span></div>}
+      {food.status === 'pending' && food.source !== 'fatsecret' && <div className="banner info"><Icon name="info" /><span>{t('food.pending')}</span></div>}
       {noData && <div className="banner"><Icon name="warning" /><span>{t('food.noNutrition')}</span></div>}
       {food.qualityFlags?.includes('energy_inconsistent') && <div className="banner"><Icon name="warning" /><span>{t('food.energyInconsistent')}</span></div>}
       {food.qualityFlags?.includes('implausible') && <div className="banner"><Icon name="warning" /><span>{t('food.implausible')}</span></div>}

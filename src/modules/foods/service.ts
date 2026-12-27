@@ -345,11 +345,74 @@ export async function searchExternal(db: Db, userId: string, providerId: string,
   } catch (e) {
     throw providerHttpError(e)
   }
-  if (!p.persistable || found.length === 0) return []
+  if (found.length === 0) return []
+  // Fork: a source without a licence to store (fatsecret) is shown live, never written to the
+  // catalogue; the food someone logs becomes their private copy (adoptTransientFood).
+  if (!p.persistable) return found.map((f) => transientFood(f)) as unknown as Food[]
   const ids = await upsertFoods(db, found)
   const rows = await db.select().from(foods).where(and(inArray(foods.id, ids.map((i) => i.id)), visibleTo(userId)))
   const order = new Map(ids.map((r, i) => [r.id, i]))
   return rows.sort((a, b) => order.get(a.id)! - order.get(b.id)!)
+}
+
+/** Fork: a live-only result in the shape the app expects, marked transient, with no catalogue id. */
+export function transientFood(f: NormalizedFood) {
+  const row = toRow(f, null)
+  const { searchText: _s, importRunId: _r, ...rest } = row
+  return { ...rest, id: `t:${f.source}:${f.sourceId}`, transient: true, status: 'active', createdBy: null, reviewNote: null, duplicateOf: null, createdAt: new Date() }
+}
+
+const transientSchema = z.object({
+  provider: z.string().max(30),
+  food: z.object({
+    sourceId: z.string().min(1).max(100),
+    name: z.string().min(1).max(300),
+    brand: z.string().max(200).nullable().optional(),
+    basisUnit: z.enum(['g', 'ml', 'serving']),
+    nutrients: z.record(z.string(), z.number()),
+    servings: z.array(z.object({ id: z.string().max(20), label: z.string().max(100), quantity: z.number().positive(), unit: z.enum(['g', 'ml', 'serving']) })).max(10),
+    defaultServingId: z.string().max(20).nullable().optional(),
+    sourceUrl: z.string().max(500).nullable().optional(),
+  }),
+})
+
+/**
+ * Fork: keep a live-only result (fatsecret) that this person picked as their own private food, so
+ * it can be logged like any other. Visible to them alone, never offered for review or shared.
+ */
+export async function adoptTransientFood(db: Db, user: User, input: unknown): Promise<Food> {
+  const { provider, food } = transientSchema.parse(input)
+  const p = searchProvider(provider)
+  if (!p || p.persistable) throw new HttpError(400, 'provider_unavailable', 'This provider is not enabled on this server')
+  const nutrients = cleanNutrients(food.nutrients)
+  if (nutrients.energy === undefined) throw new HttpError(400, 'energy_required', 'Energy (kcal) is required')
+  const values = {
+    source: p.id as 'fatsecret',
+    sourceId: `import:${p.id}:${user.id}:${food.sourceId}`,
+    name: food.name,
+    brand: food.brand ?? null,
+    category: null,
+    barcode: null,
+    basisUnit: food.basisUnit,
+    nutrients,
+    nutrientFlags: {},
+    density: null,
+    servings: food.servings,
+    defaultServingId: food.defaultServingId ?? food.servings[0]?.id ?? null,
+    license: p.license.id,
+    attribution: p.license.attribution,
+    sourceUrl: food.sourceUrl ?? null,
+    language: 'en',
+    completeness: completeness(nutrients),
+    qualityFlags: [],
+    status: 'pending' as const,
+    createdBy: user.id,
+    searchText: searchKey(food.name, food.brand ?? null),
+  }
+  const [row] = await db.insert(foods).values(values)
+    .onConflictDoUpdate({ target: [foods.source, foods.sourceId], set: { name: values.name, brand: values.brand, nutrients: values.nutrients, servings: values.servings, defaultServingId: values.defaultServingId, completeness: values.completeness, searchText: values.searchText, updatedAt: new Date() } })
+    .returning()
+  return row
 }
 
 function providerHttpError(e: unknown): HttpError {

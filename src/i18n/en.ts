@@ -199,6 +199,8 @@ const en = {
   'add.searchOnline': 'Search Open Food Facts',
   'add.searchOnlineHint': 'Branded products with a barcode, worldwide',
   'add.searchUsda': 'Search USDA',
+  'add.searchFatsecret': 'Search restaurants & brands (fatsecret)',
+  'add.poweredByFatsecret': 'Powered by fatsecret',
   'add.onlineResults': 'Online results',
   'add.contribute': 'Add a missing product',
   'add.noRecent': 'Foods you log show up here.',
@@ -840,6 +842,8 @@ const en = {
   'nutrient.salt': 'Salt',
 
   'source.usda': 'USDA',
+
+  'source.fatsecret': 'fatsecret',
   'source.off': 'Open Food Facts',
   'source.swiss': 'Swiss DB',
   'source.tfda': 'Taiwan DB',

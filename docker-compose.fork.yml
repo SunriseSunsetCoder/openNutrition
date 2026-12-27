@@ -1,0 +1,8 @@
+# Fork: run this fork's images (built by .github/workflows/fork-images.yml) instead of upstream's.
+#   docker compose -f docker-compose.yml -f docker-compose.fork.yml pull
+#   docker compose -f docker-compose.yml -f docker-compose.fork.yml up -d --no-build
+services:
+  app:
+    image: ghcr.io/sunrisesunsetcoder/opennutrition:fork
+  tools:
+    image: ghcr.io/sunrisesunsetcoder/opennutrition-tools:fork
